@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modal Master - Achraf Bakaddour</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @keyframes particle {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0); opacity: 0; }
+        }
+        .animate-particle { animation: particle 1s ease-out forwards; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+        
+        .bg-fire { background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%); }
+        body { background-color: #0a0a0a; margin: 0; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Simplified Icons for the demo
+        const Icon = ({ name, size = 24, className = "" }) => {
+            return <i data-lucide={name} className={className} style={{width: size, height: size}}></i>;
+        };
+
+        const Particles = () => (
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                {[...Array(20)].map((_, i) => (
+                    <div
+                        key={i}
+                        className="absolute animate-particle rounded-full"
+                        style={{
+                            top: '50%',
+                            left: '50%',
+                            width: Math.random() * 8 + 4 + 'px',
+                            height: Math.random() * 8 + 4 + 'px',
+                            backgroundColor: ['#facc15', '#ef4444', '#ffffff', '#fb923c'][Math.floor(Math.random() * 4)],
+                            '--tx': (Math.random() - 0.5) * 600 + 'px',
+                            '--ty': (Math.random() - 0.5) * 600 + 'px',
+                            animationDelay: Math.random() * 0.2 + 's'
+                        }}
+                    />
+                ))}
+            </div>
+        );
+
+        const ModalApp = () => {
+            const [currentStep, setCurrentStep] = useState('splash');
+            const [currentLevel, setCurrentLevel] = useState(1);
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [score, setScore] = useState(0);
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [showParticles, setShowParticles] = useState(false);
+            const [animationClass, setAnimationClass] = useState('');
+
+            const allQuestions = [
+                { text: "It’s very cold outside. You ________ wear a heavy coat.", options: ["can", "should", "don't have to", "might"], correct: 1, explanation: "Advice (Nasiha) - 'Should' hiya l-khayar l-amtal bach t-nseh chi hed." },
+                { text: "The light is on in Sarah's room. She ________ be awake.", options: ["must", "might", "can't", "shouldn't"], correct: 0, explanation: "Deduction - Hit chefti dow cha3el, rak met'akked (Must)." },
+                { text: "You ________ park here. It’s a 'No Parking' zone.", options: ["don't have to", "mustn't", "needn't", "may not"], correct: 1, explanation: "Prohibition - Mamnou3 qanouniyan, khdem b 'Mustn't'." },
+                { text: "Ahmed failed his driving test. He ________ practiced more.", options: ["must have", "should have", "could have", "might have"], correct: 1, explanation: "Past Regret - 'Should have' kat-st3mel mli kan khass chi haja t-dar o ma-t-dartch." },
+                { text: "To travel to the USA, you ________ get a visa first.", options: ["may", "can", "have to", "should"], correct: 2, explanation: "Necessity - Hadi daroura qanouniya kharijiya (Have to)." }
+            ];
+
+            useEffect(() => {
+                lucide.createIcons();
+                if (currentStep === 'splash') {
+                    setTimeout(() => setCurrentStep('menu'), 2500);
+                }
+            }, [currentStep, currentQuestion]);
+
+            const handleAnswer = (index) => {
+                if (showFeedback) return;
+                setSelectedAnswer(index);
+                setShowFeedback(true);
+                if (index === allQuestions[currentQuestion].correct) {
+                    setScore(s => s + 1);
+                    setShowParticles(true);
+                    setTimeout(() => setShowParticles(false), 1000);
+                } else {
+                    setAnimationClass('animate-shake');
+                    setTimeout(() => setAnimationClass(''), 400);
+                }
+            };
+
+            const nextQuestion = () => {
+                if (currentQuestion < allQuestions.length - 1) {
+                    setCurrentQuestion(q => q + 1);
+                    setShowFeedback(false);
+                    setSelectedAnswer(null);
+                } else {
+                    setCurrentStep('finalVictory');
+                }
+            };
+
+            return (
+                <div className="fixed inset-0 bg-[#0a0a0a] text-slate-100 flex flex-col items-center justify-center select-none font-sans">
+                    {showParticles && <Particles />}
+
+                    {currentStep === 'splash' && (
+                        <div className="text-center animate-bounce">
+                            <div className="w-20 h-20 bg-fire rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg">
+                                <Icon name="crown" className="text-white" size={40} />
+                            </div>
+                            <h1 className="text-4xl font-black">MODAL MASTER</h1>
+                            <p className="text-yellow-400 font-bold tracking-widest mt-2 uppercase">Achraf Bakaddour</p>
+                        </div>
+                    )}
+
+                    {currentStep === 'menu' && (
+                        <div className="bg-[#111111] border border-slate-800 p-10 rounded-[2.5rem] text-center max-w-sm w-full">
+                            <Icon name="zap" className="text-yellow-400 mx-auto mb-4" size={48} />
+                            <h2 className="text-2xl font-black mb-6">CHALLENGE MODE</h2>
+                            <button 
+                                onClick={() => setCurrentStep('quiz')}
+                                className="w-full bg-fire py-4 rounded-2xl font-black text-lg hover:scale-105 transition-transform"
+                            >
+                                START QUIZ
+                            </button>
+                        </div>
+                    )}
+
+                    {currentStep === 'quiz' && (
+                        <div className={`w-full max-w-2xl p-6 ${animationClass}`}>
+                            <div className="mb-8">
+                                <h2 className="text-2xl md:text-3xl font-black text-white leading-snug">
+                                    {allQuestions[currentQuestion].text.replace('________', selectedAnswer !== null ? allQuestions[currentQuestion].options[selectedAnswer].toUpperCase() : '____')}
+                                </h2>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3 mb-6">
+                                {allQuestions[currentQuestion].options.map((option, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => handleAnswer(i)}
+                                        disabled={showFeedback}
+                                        className={`p-4 rounded-xl border-2 font-bold text-left transition-all ${
+                                            showFeedback 
+                                            ? (i === allQuestions[currentQuestion].correct ? 'bg-emerald-500/20 border-emerald-500' : 'opacity-50 border-slate-800')
+                                            : 'border-slate-800 hover:bg-slate-800'
+                                        }`}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {showFeedback && (
+                                <div className="bg-slate-900 p-4 rounded-xl border-l-4 border-yellow-500 mb-4">
+                                    <p className="text-sm text-slate-300">{allQuestions[currentQuestion].explanation}</p>
+                                    <button 
+                                        onClick={nextQuestion}
+                                        className="w-full bg-white text-black font-black py-3 rounded-lg mt-4"
+                                    >
+                                        NEXT
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {currentStep === 'finalVictory' && (
+                        <div className="text-center">
+                            <Icon name="trophy" className="text-yellow-400 mx-auto mb-4" size={80} />
+                            <h2 className="text-4xl font-black mb-2">WELL DONE!</h2>
+                            <p className="text-slate-400 mb-8">Score: {score}/{allQuestions.length}</p>
+                            <button onClick={() => location.reload()} className="bg-fire px-8 py-3 rounded-xl font-black">RESTART</button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ModalApp />);
+    </script>
+</body>
+</html>
